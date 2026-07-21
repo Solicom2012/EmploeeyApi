@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Emploeey - اطلاعات عمومی کارکنان</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: Tahoma, sans-serif; font-size: 13px; }
+  body { background: #f0f0f0; padding: 16px; }
+  .form-card { background: #fff; border: 1px solid #c0c0c0; padding: 12px; max-width: 960px; margin: auto; }
+  .form-title { background: #0078d4; color: #fff; padding: 6px 10px; font-weight: bold; margin-bottom: 10px; }
+  .toolbar { display: flex; gap: 6px; margin-bottom: 10px; }
+  .toolbar button { padding: 4px 12px; background: #0078d4; color: #fff; border: none; cursor: pointer; }
+  .toolbar button:hover { background: #005a9e; }
+  .toolbar button.danger { background: #c00; }
+  .toolbar button.danger:hover { background: #900; }
+  .search-bar { display: flex; gap: 6px; margin-bottom: 10px; align-items: center; }
+  .search-bar input { flex: 1; padding: 4px 6px; border: 1px solid #aaa; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px 16px; margin-bottom: 10px; }
+  .field label { display: block; color: #555; margin-bottom: 2px; }
+  .field input, .field select { width: 100%; padding: 3px 6px; border: 1px solid #aaa; background: #fafafa; }
+  .field input:focus, .field select:focus { outline: 1px solid #0078d4; }
+  .tab-container { border: 1px solid #c0c0c0; }
+  .tab-header { display: flex; background: #e8e8e8; border-bottom: 1px solid #c0c0c0; }
+  .tab-header button { padding: 6px 14px; border: none; background: none; cursor: pointer; border-left: 1px solid #c0c0c0; }
+  .tab-header button.active { background: #fff; color: #0078d4; font-weight: bold; border-bottom: 2px solid #0078d4; }
+  .tab-page { display: none; padding: 10px; }
+  .tab-page.active { display: block; }
+  .subform-table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+  .subform-table th, .subform-table td { border: 1px solid #ccc; padding: 4px 8px; text-align: right; }
+  .subform-table th { background: #e8e8e8; }
+  .subform-table tr:hover { background: #f5f5f5; }
+  .subform-toolbar { display: flex; gap: 6px; margin-bottom: 6px; }
+  .subform-toolbar button { padding: 3px 10px; background: #0078d4; color: #fff; border: none; cursor: pointer; font-size: 12px; }
+  .list-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  .list-table th, .list-table td { border: 1px solid #ccc; padding: 4px 8px; text-align: right; }
+  .list-table th { background: #0078d4; color: #fff; }
+  .list-table tr:hover { background: #e8f0fb; cursor: pointer; }
+  .list-table tr.selected { background: #cce0f5; }
+  #statusBar { margin-top: 8px; font-size: 12px; color: #555; }
+</style>
+</head>
+<body>
+
+<div class="form-card">
+  <div class="form-title">Form: Emploeey — 0002 اطلاعات عمومی کارکنان</div>
+
+  <div class="toolbar">
+    <button onclick="cmdNew()">جدید</button>
+    <button onclick="cmdSave()">ذخیره</button>
+    <button onclick="cmdEdit()">ویرایش</button>
+    <button class="danger" onclick="cmdDelete()">حذف</button>
+    <button onclick="cmdExit()">خروج</button>
+  </div>
+
+  <div class="search-bar">
+    <label>جستجو:</label>
+    <input type="text" id="txtPersonelSearch" placeholder="شماره پرسنلی یا نام...">
+    <button onclick="cmdSearch()">جستجو</button>
+  </div>
+
+  <!-- Main fields -->
+  <div class="grid">
+    <div class="field"><label>شماره پرسنلی</label><input id="txtPersonel" /></div>
+    <div class="field"><label>نام</label><input id="txtName" /></div>
+    <div class="field"><label>نام خانوادگی</label><input id="txtFamily" /></div>
+    <div class="field"><label>نام انگلیسی</label><input id="txtEngName" /></div>
+    <div class="field"><label>نام خانوادگی انگلیسی</label><input id="txtEngFamily" /></div>
+    <div class="field"><label>ماه</label><input id="txtMon" /></div>
+    <div class="field"><label>نام پدر انگلیسی</label><input id="txtEngFatherName" /></div>
+    <div class="field"><label>شماره قبلی</label><input id="txtPreGenNo" /></div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tab-container">
+    <div class="tab-header">
+      <button class="active" onclick="showTab('tabIdentity',this)">هویتی</button>
+      <button onclick="showTab('tabFinance',this)">مالی و مراکز</button>
+      <button onclick="showTab('tabDependencies',this)">عائله</button>
+      <button onclick="showTab('tabContact',this)">تماس و نشانی</button>
+      <button onclick="showTab('tabDegree',this)">تحصیلات</button>
+      <button onclick="showTab('tabEmployment',this)">وضعیت استخدامی</button>
+    </div>
+
+    <!-- Tab: Identity -->
+    <div id="tabIdentity" class="tab-page active">
+      <div class="grid">
+        <div class="field"><label>جنسیت</label>
+          <select id="cboSex"><option value="">انتخاب...</option><option value="M">مرد</option><option value="F">زن</option></select>
+        </div>
+        <div class="field"><label>پیشوند</label><input id="txtPerName" /></div>
+        <div class="field"><label>شماره شناسنامه</label><input id="txtNumshenas" /></div>
+        <div class="field"><label>محل صدور</label><input id="txtMahalSodor" /></div>
+        <div class="field"><label>نام پدر</label><input id="txtFather" /></div>
+        <div class="field"><label>تاریخ صدور</label><input id="txtTarikhSodor" /></div>
+        <div class="field"><label>تاریخ تولد</label><input id="txtDateOfBirth" /></div>
+        <div class="field"><label>شماره مسلسل</label><input id="txtShomarMosalsal" /></div>
+        <div class="field"><label>محل تولد</label><input id="txtPlaceOfBirth" /></div>
+        <div class="field"><label>کد ملی</label><input id="txtNational_Num" /></div>
+      </div>
+    </div>
+
+    <!-- Tab: Finance -->
+    <div id="tabFinance" class="tab-page">
+      <div class="grid">
+        <div class="field"><label>بخش</label>
+          <select id="cboSectionNum"><option value="">انتخاب...</option><option value="1">بخش ۱</option><option value="2">بخش ۲</option></select>
+        </div>
+        <div class="field"><label>مرکز بخش</label><input id="txtCenterNum" readonly /></div>
+        <div class="field"><label>مرکز بیمه</label>
+          <select id="cboCenterBim"><option value="">انتخاب...</option><option value="1">تامین اجتماعی</option></select>
+        </div>
+        <div class="field"><label>مرکز مالیات</label>
+          <select id="CboCenterTax"><option value="">انتخاب...</option><option value="1">اداره مالیات</option></select>
+        </div>
+        <div class="field"><label>مرکز بانک</label>
+          <select id="cboCenterBank"><option value="">انتخاب...</option><option value="1">ملی</option><option value="2">صادرات</option></select>
+        </div>
+        <div class="field"><label>شماره حساب</label><input id="txtAccount" /></div>
+        <div class="field"><label>واحد</label>
+          <select id="cboVahedNum"><option value="">انتخاب...</option><option value="1">واحد ۱</option></select>
+        </div>
+        <div class="field"><label>محل</label>
+          <select id="cboPlaceNum"><option value="">انتخاب...</option><option value="1">تهران</option></select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab: Dependencies -->
+    <div id="tabDependencies" class="tab-page">
+      <div class="subform-toolbar">
+        <button onclick="addDependency()">افزودن</button>
+        <button onclick="deleteDependency()" style="background:#c00">حذف</button>
+      </div>
+      <table class="subform-table" id="tblDependencies">
+        <thead><tr><th>نام</th><th>نام خانوادگی</th><th>نسبت</th><th>تاریخ تولد</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <!-- Tab: Contact -->
+    <div id="tabContact" class="tab-page">
+      <div class="grid">
+        <div class="field"><label>تلفن</label><input id="txtTelNumber" /></div>
+        <div class="field"><label>موبایل</label><input id="txtMobileNumber" /></div>
+        <div class="field"><label>فکس</label><input id="txtFaxNumber" /></div>
+        <div class="field"><label>آدرس</label><input id="txtAddress" /></div>
+        <div class="field"><label>شهر</label>
+          <select id="cboCityNumber"><option value="">انتخاب...</option><option value="1" data-title="تهران" data-country="ایران">تهران</option><option value="2" data-title="اصفهان" data-country="ایران">اصفهان</option></select>
+        </div>
+        <div class="field"><label>عنوان شهر</label><input id="txtCityTitle" readonly /></div>
+        <div class="field"><label>کشور</label><input id="txtCountryTitle" readonly /></div>
+        <div class="field"><label>کد پستی</label><input id="txtPostCode" /></div>
+      </div>
+    </div>
+
+    <!-- Tab: Degree -->
+    <div id="tabDegree" class="tab-page">
+      <div class="grid">
+        <div class="field"><label>کد مدرک مالیاتی</label>
+          <select id="cboTaxGraduationCode"><option value="">انتخاب...</option><option value="1" data-title="دیپلم">دیپلم</option><option value="2" data-title="لیسانس">لیسانس</option><option value="3" data-title="فوق لیسانس">فوق لیسانس</option></select>
+        </div>
+        <div class="field"><label>عنوان مدرک</label><input id="txtTaxGraduationCode" readonly /></div>
+        <div class="field"><label>رشته</label><input id="txtField" /></div>
+      </div>
+      <div class="subform-toolbar" style="margin-top:10px">
+        <button onclick="addDegree()">افزودن</button>
+        <button onclick="deleteDegree()" style="background:#c00">حذف</button>
+      </div>
+      <table class="subform-table" id="tblDegree">
+        <thead><tr><th>مدرک</th><th>رشته</th><th>دانشگاه</th><th>سال اخذ</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <!-- Tab: Employment -->
+    <div id="tabEmployment" class="tab-page">
+      <div class="grid">
+        <div class="field"><label>تاریخ استخدام</label><input id="txtDateOfEmploeey" /></div>
+        <div class="field"><label>تاریخ قطع</label><input id="txtDateOFCut" /></div>
+        <div class="field"><label>شماره بیمه</label><input id="txtBimehNumber" /></div>
+        <div class="field"><label>تاریخ شروع بیمه</label><input id="txtBimehTarikhShoro" /></div>
+        <div class="field"><label>تاریخ پایان بیمه</label><input id="txtBimehTarikhPayan" /></div>
+        <div class="field"><label>وضعیت نظام</label>
+          <select id="cboNezamStatus"><option value="">انتخاب...</option><option value="1">فعال</option><option value="2">غیرفعال</option></select>
+        </div>
+        <div class="field"><label>وضعیت استخدام</label>
+          <select id="cboEmpStatusNum"><option value="">انتخاب...</option><option value="1">رسمی</option><option value="2">قراردادی</option><option value="3">پیمانی</option></select>
+        </div>
+        <div class="field"><label>نوع بیمه مالیاتی</label>
+          <select id="cboTaxAssuranceTypeCode"><option value="">انتخاب...</option><option value="1" data-title="تامین اجتماعی">تامین اجتماعی</option></select>
+        </div>
+        <div class="field"><label>سابقه خارج از شرکت</label><input id="txtWorkedOutOfCompany" /></div>
+        <div class="field"><label>شماره دفترچه</label><input id="txtNoteBookWorkedNum" /></div>
+        <div class="field"><label>غیبت کارت</label><input id="txtCardAbsent" /></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- List view -->
+  <table class="list-table" id="tblList">
+    <thead><tr><th>پرسنلی</th><th>نام</th><th>نام خانوادگی</th><th>کد ملی</th><th>وضعیت</th></tr></thead>
+    <tbody></tbody>
+  </table>
+
+  <div id="statusBar">آماده</div>
+</div>
+
+<script>
+// ── Mock Data ──────────────────────────────────────────────────────────────
+let employees = [
+  { id:1, pERSONEL:"1001", name:"علی", fAMILY:"احمدی", engName:"Ali", engFamily:"Ahmadi", mon:"1", engFatherName:"Hassan", preGenNo:"",
+    sex:"M", preName:"آقای", numShenas:"123456", mahalSodor:"تهران", father:"حسن", tarikhSodor:"1370/01/01", dateOfBirth:"1365/05/10",
+    shomarMosalsal:"001", placeOfBirth:"تهران", nationalCode:"0012345678",
+    sectionNum:"1", centerBim:"1", centerTax:"1", centerBank:"1", account:"IR123456789", vahedNum:"1", placeNum:"1",
+    telNumber:"02100000001", mobileNumber:"09120000001", address:"تهران، خیابان آزادی", cityNumber:"1", postCode:"1234567890",
+    taxGraduationCode:"2", field:"مهندسی نرم‌افزار",
+    dateOfEmploeey:"1390/01/01", dateOfCut:"", bimehNumber:"B001", bimehTarikhShoro:"1390/01/01", bimehTarikhPayan:"",
+    nezamStatus:"1", empStatusNum:"1", taxAssuranceTypeCode:"1", workedOutOfCompany:"0", noteBookWorkedNum:"N001", cardAbsent:"0",
+    dependencies:[{name:"فاطمه",family:"احمدی",relation:"همسر",dob:"1368/03/15"}],
+    personelDegree:[{degree:"لیسانس",field:"نرم‌افزار",university:"دانشگاه تهران",year:"1388"}]
+  },
+  { id:2, pERSONEL:"1002", name:"مریم", fAMILY:"رضایی", engName:"Maryam", engFamily:"Rezaei", mon:"1", engFatherName:"Ahmad", preGenNo:"",
+    sex:"F", preName:"خانم", numShenas:"654321", mahalSodor:"اصفهان", father:"احمد", tarikhSodor:"1372/06/01", dateOfBirth:"1370/08/20",
+    shomarMosalsal:"002", placeOfBirth:"اصفهان", nationalCode:"0098765432",
+    sectionNum:"2", centerBim:"1", centerTax:"1", centerBank:"2", account:"IR987654321", vahedNum:"1", placeNum:"1",
+    telNumber:"03100000002", mobileNumber:"09130000002", address:"اصفهان، خیابان چهارباغ", cityNumber:"2", postCode:"8134567890",
+    taxGraduationCode:"3", field:"حسابداری",
+    dateOfEmploeey:"1393/04/01", dateOfCut:"", bimehNumber:"B002", bimehTarikhShoro:"1393/04/01", bimehTarikhPayan:"",
+    nezamStatus:"1", empStatusNum:"2", taxAssuranceTypeCode:"1", workedOutOfCompany:"2", noteBookWorkedNum:"N002", cardAbsent:"1",
+    dependencies:[], personelDegree:[{degree:"فوق لیسانس",field:"حسابداری",university:"دانشگاه اصفهان",year:"1392"}]
+  }
+];
+
+let currentId = null;
+let isNew = false;
+
+// ── Helpers ────────────────────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const status = msg => $('statusBar').textContent = msg;
+
+function showTab(id, btn) {
+  document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-header button').forEach(b => b.classList.remove('active'));
+  $(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function setFormEnabled(enabled) {
+  document.querySelectorAll('.form-card input, .form-card select').forEach(el => {
+    if (!el.readOnly) el.disabled = !enabled;
+  });
+}
+
+// ── Populate / Clear ───────────────────────────────────────────────────────
+function populateForm(emp) {
+  const fields = ['pERSONEL','name','fAMILY','engName','engFamily','mon','engFatherName','preGenNo',
+    'sex','preName','numShenas','mahalSodor','father','tarikhSodor','dateOfBirth','shomarMosalsal','placeOfBirth','nationalCode',
+    'sectionNum','centerBim','centerTax','centerBank','account','vahedNum','placeNum',
+    'telNumber','mobileNumber','faxNumber','address','cityNumber','postCode',
+    'taxGraduationCode','field',
+    'dateOfEmploeey','dateOfCut','bimehNumber','bimehTarikhShoro','bimehTarikhPayan',
+    'nezamStatus','empStatusNum','taxAssuranceTypeCode','workedOutOfCompany','noteBookWorkedNum','cardAbsent'];
+
+  const idMap = {pERSONEL:'txtPersonel',name:'txtName',fAMILY:'txtFamily',engName:'txtEngName',engFamily:'txtEngFamily',
+    mon:'txtMon',engFatherName:'txtEngFatherName',preGenNo:'txtPreGenNo',
+    sex:'cboSex',preName:'txtPerName',numShenas:'txtNumshenas',mahalSodor:'txtMahalSodor',father:'txtFather',
+    tarikhSodor:'txtTarikhSodor',dateOfBirth:'txtDateOfBirth',shomarMosalsal:'txtShomarMosalsal',
+    placeOfBirth:'txtPlaceOfBirth',nationalCode:'txtNational_Num',
+    sectionNum:'cboSectionNum',centerBim:'cboCenterBim',centerTax:'CboCenterTax',centerBank:'cboCenterBank',
+    account:'txtAccount',vahedNum:'cboVahedNum',placeNum:'cboPlaceNum',
+    telNumber:'txtTelNumber',mobileNumber:'txtMobileNumber',address:'txtAddress',cityNumber:'cboCityNumber',postCode:'txtPostCode',
+    taxGraduationCode:'cboTaxGraduationCode',field:'txtField',
+    dateOfEmploeey:'txtDateOfEmploeey',dateOfCut:'txtDateOFCut',bimehNumber:'txtBimehNumber',
+    bimehTarikhShoro:'txtBimehTarikhShoro',bimehTarikhPayan:'txtBimehTarikhPayan',
+    nezamStatus:'cboNezamStatus',empStatusNum:'cboEmpStatusNum',taxAssuranceTypeCode:'cboTaxAssuranceTypeCode',
+    workedOutOfCompany:'txtWorkedOutOfCompany',noteBookWorkedNum:'txtNoteBookWorkedNum',cardAbsent:'txtCardAbsent'};
+
+  fields.forEach(f => { const el = $(idMap[f]); if(el) el.value = emp[f] || ''; });
+  updateDerivedFields();
+  renderDependencies(emp.dependencies || []);
+  renderDegrees(emp.personelDegree || []);
+}
+
+function clearForm() {
+  document.querySelectorAll('.form-card input, .form-card select').forEach(el => el.value = '');
+  renderDependencies([]);
+  renderDegrees([]);
+}
+
+function updateDerivedFields() {
+  const city = $('cboCityNumber');
+  const opt = city.options[city.selectedIndex];
+  $('txtCityTitle').value = opt ? (opt.dataset.title || '') : '';
+  $('txtCountryTitle').value = opt ? (opt.dataset.country || '') : '';
+  const deg = $('cboTaxGraduationCode');
+  const dopt = deg.options[deg.selectedIndex];
+  $('txtTaxGraduationCode').value = dopt ? (dopt.dataset.title || '') : '';
+}
+
+$('cboCityNumber').addEventListener('change', updateDerivedFields);
+$('cboTaxGraduationCode').addEventListener('change', updateDerivedFields);
+
+// ── List ───────────────────────────────────────────────────────────────────
+function renderList(data) {
+  const tbody = document.querySelector('#tblList tbody');
+  tbody.innerHTML = '';
+  data.forEach(emp => {
+    const tr = document.createElement('tr');
+    if(emp.id === currentId) tr.classList.add('selected');
+    tr.innerHTML = `<td>${emp.pERSONEL}</td><td>${emp.name}</td><td>${emp.fAMILY}</td><td>${emp.nationalCode}</td><td>${emp.empStatusNum==='1'?'رسمی':emp.empStatusNum==='2'?'قراردادی':'پیمانی'}</td>`;
+    tr.onclick = () => { currentId = emp.id; populateForm(emp); setFormEnabled(false); renderList(employees); status('رکورد انتخاب شد'); };
+    tbody.appendChild(tr);
+  });
+}
+
+// ── Subforms ───────────────────────────────────────────────────────────────
+function renderDependencies(data) {
+  const tbody = document.querySelector('#tblDependencies tbody');
+  tbody.innerHTML = '';
+  data.forEach((d,i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${d.name}</td><td>${d.family}</td><td>${d.relation}</td><td>${d.dob}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function renderDegrees(data) {
+  const tbody = document.querySelector('#tblDegree tbody');
+  tbody.innerHTML = '';
+  data.forEach(d => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${d.degree}</td><td>${d.field}</td><td>${d.university}</td><td>${d.year}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function addDependency() {
+  const name = prompt('نام:'); if(!name) return;
+  const family = prompt('نام خانوادگی:') || '';
+  const relation = prompt('نسبت:') || '';
+  const dob = prompt('تاریخ تولد:') || '';
+  const emp = employees.find(e => e.id === currentId);
+  if(emp) { emp.dependencies.push({name,family,relation,dob}); renderDependencies(emp.dependencies); }
+}
+
+function deleteDependency() {
+  const emp = employees.find(e => e.id === currentId);
+  if(emp && emp.dependencies.length) { emp.dependencies.pop(); renderDependencies(emp.dependencies); }
+}
+
+function addDegree() {
+  const degree = prompt('مدرک:'); if(!degree) return;
+  const field = prompt('رشته:') || '';
+  const university = prompt('دانشگاه:') || '';
+  const year = prompt('سال:') || '';
+  const emp = employees.find(e => e.id === currentId);
+  if(emp) { emp.personelDegree.push({degree,field,university,year}); renderDegrees(emp.personelDegree); }
+}
+
+function deleteDegree() {
+  const emp = employees.find(e => e.id === currentId);
+  if(emp && emp.personelDegree.length) { emp.personelDegree.pop(); renderDegrees(emp.personelDegree); }
+}
+
+// ── CRUD Commands ──────────────────────────────────────────────────────────
+function cmdNew() {
+  isNew = true; currentId = null;
+  clearForm(); setFormEnabled(true);
+  status('رکورد جدید — اطلاعات را وارد کنید');
+}
+
+function cmdEdit() {
+  if(!currentId) { status('ابتدا یک رکورد انتخاب کنید'); return; }
+  setFormEnabled(true); status('در حال ویرایش...');
+}
+
+function cmdSave() {
+  const personel = $('txtPersonel').value.trim();
+  if(!personel) { status('شماره پرسنلی الزامی است'); return; }
+  if(isNew) {
+    const newEmp = {
+      id: Date.now(), pERSONEL:personel, name:$('txtName').value, fAMILY:$('txtFamily').value,
+      engName:$('txtEngName').value, engFamily:$('txtEngFamily').value, mon:$('txtMon').value,
+      engFatherName:$('txtEngFatherName').value, preGenNo:$('txtPreGenNo').value,
+      sex:$('cboSex').value, preName:$('txtPerName').value, numShenas:$('txtNumshenas').value,
+      mahalSodor:$('txtMahalSodor').value, father:$('txtFather').value, tarikhSodor:$('txtTarikhSodor').value,
+      dateOfBirth:$('txtDateOfBirth').value, shomarMosalsal:$('txtShomarMosalsal').value,
+      placeOfBirth:$('txtPlaceOfBirth').value, nationalCode:$('txtNational_Num').value,
+      sectionNum:$('cboSectionNum').value, centerBim:$('cboCenterBim').value, centerTax:$('CboCenterTax').value,
+      centerBank:$('cboCenterBank').value, account:$('txtAccount').value, vahedNum:$('cboVahedNum').value,
+      placeNum:$('cboPlaceNum').value, telNumber:$('txtTelNumber').value, mobileNumber:$('txtMobileNumber').value,
+      address:$('txtAddress').value, cityNumber:$('cboCityNumber').value, postCode:$('txtPostCode').value,
+      taxGraduationCode:$('cboTaxGraduationCode').value, field:$('txtField').value,
+      dateOfEmploeey:$('txtDateOfEmploeey').value, dateOfCut:$('txtDateOFCut').value,
+      bimehNumber:$('txtBimehNumber').value, bimehTarikhShoro:$('txtBimehTarikhShoro').value,
+      bimehTarikhPayan:$('txtBimehTarikhPayan').value, nezamStatus:$('cboNezamStatus').value,
+      empStatusNum:$('cboEmpStatusNum').value, taxAssuranceTypeCode:$('cboTaxAssuranceTypeCode').value,
+      workedOutOfCompany:$('txtWorkedOutOfCompany').value, noteBookWorkedNum:$('txtNoteBookWorkedNum').value,
+      cardAbsent:$('txtCardAbsent').value, taxAssuranceTypeCode:$('cboTaxAssuranceTypeCode').value,
+      taxAssuranceTypeTitle:'', empStatusNum:$('cboEmpStatusNum').value,
+      dependencies:[], personelDegree:[]
+    };
+    employees.push(newEmp);
+    currentId = newEmp.id;
+  } else {
+    const emp = employees.find(e => e.id === currentId);
+    if(!emp) return;
+    emp.pERSONEL=$('txtPersonel').value; emp.name=$('txtName').value; emp.fAMILY=$('txtFamily').value;
+    emp.engName=$('txtEngName').value; emp.engFamily=$('txtEngFamily').value; emp.mon=$('txtMon').value;
+    emp.engFatherName=$('txtEngFatherName').value; emp.preGenNo=$('txtPreGenNo').value;
+    emp.sex=$('cboSex').value; emp.preName=$('txtPerName').value; emp.numShenas=$('txtNumshenas').value;
+    emp.mahalSodor=$('txtMahalSodor').value; emp.father=$('txtFather').value;
+    emp.tarikhSodor=$('txtTarikhSodor').value; emp.dateOfBirth=$('txtDateOfBirth').value;
+    emp.shomarMosalsal=$('txtShomarMosalsal').value; emp.placeOfBirth=$('txtPlaceOfBirth').value;
+    emp.nationalCode=$('txtNational_Num').value; emp.sectionNum=$('cboSectionNum').value;
+    emp.centerBim=$('cboCenterBim').value; emp.centerTax=$('CboCenterTax').value;
+    emp.centerBank=$('cboCenterBank').value; emp.account=$('txtAccount').value;
+    emp.vahedNum=$('cboVahedNum').value; emp.placeNum=$('cboPlaceNum').value;
+    emp.telNumber=$('txtTelNumber').value; emp.mobileNumber=$('txtMobileNumber').value;
+    emp.address=$('txtAddress').value; emp.cityNumber=$('cboCityNumber').value;
+    emp.postCode=$('txtPostCode').value; emp.taxGraduationCode=$('cboTaxGraduationCode').value;
+    emp.field=$('txtField').value; emp.dateOfEmploeey=$('txtDateOfEmploeey').value;
+    emp.dateOfCut=$('txtDateOFCut').value; emp.bimehNumber=$('txtBimehNumber').value;
+    emp.bimehTarikhShoro=$('txtBimehTarikhShoro').value; emp.bimehTarikhPayan=$('txtBimehTarikhPayan').value;
+    emp.nezamStatus=$('cboNezamStatus').value; emp.empStatusNum=$('cboEmpStatusNum').value;
+    emp.taxAssuranceTypeCode=$('cboTaxAssuranceTypeCode').value;
+    emp.workedOutOfCompany=$('txtWorkedOutOfCompany').value;
+    emp.noteBookWorkedNum=$('txtNoteBookWorkedNum').value; emp.cardAbsent=$('txtCardAbsent').value;
+  }
+  isNew = false;
+  setFormEnabled(false);
+  renderList(employees);
+  status('ذخیره شد');
+}
+
+function cmdDelete() {
+  if(!currentId) { status('ابتدا یک رکورد انتخاب کنید'); return; }
+  if(!confirm('آیا از حذف این رکورد مطمئن هستید؟')) return;
+  employees = employees.filter(e => e.id !== currentId);
+  currentId = null;
+  clearForm();
+  renderList(employees);
+  status('رکورد حذف شد');
+}
+
+function cmdSearch() {
+  const term = $('txtPersonelSearch').value.trim().toLowerCase();
+  if(!term) { renderList(employees); return; }
+  const filtered = employees.filter(e =>
+    (e.pERSONEL || '').toLowerCase().includes(term) ||
+    (e.name || '').toLowerCase().includes(term) ||
+    (e.fAMILY || '').toLowerCase().includes(term)
+  );
+  renderList(filtered);
+  status(`${filtered.length} رکورد یافت شد`);
+}
+
+function cmdExit() {
+  currentId = null; isNew = false;
+  clearForm(); setFormEnabled(false);
+  status('آماده');
+}
+
+// ── Init ─────────────────────────────────────────────────────────────────
+window.onload = () => {
+  setFormEnabled(false);
+  renderList(employees);
+};
+</script>
+</body>
+</html>
